@@ -45,9 +45,9 @@ TESTES:
 Vídeo: https://drive.google.com/file/d/1kXefdLG2q_uAAvcuq7tIEEqqOdBJwjth/view?usp=drive_link
 
 Participação dos integrantes:
-  André Miléo: Código planta em C e organização geral do projeto, código de checagem de vitória, código de verificação e pulo de jogadores mortos, parte dos códigos de loop principal de gameplay, código de vitória.
+  André Miléo: Código planta em C e organização geral do projeto, código de checagem de vitória, código de verificação e pulo de jogadores mortos, parte dos códigos de loop principal de gameplay, código de vitória, fazer o README
   Enrico Pirillo: Todos os códigos de detecção de movimento impróprio (própria mão, mão zerada, jogador morto, etc.), código de divisão dos dedos.
-  Felipe Yuta:
+  Felipe Yuta: Refatoração de código e bugfixes numerosos.
   Patricio Souza: Toda a parte visual de bitmap do código, incluindo as matrizes de posição de cores dos pixels, a rotação das mãos dos players, a atualização dos pixels da tela, etc.
   Victor Anuciato: Maior parte do código principal de gameplay e de iniciazalização, incluindo alocação de vetor, ataque entre jogadores, passagem de turno, e aritmética de contagem dos dedos.
 
