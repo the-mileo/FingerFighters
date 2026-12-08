@@ -30,7 +30,7 @@ TESTES:
   Funcionamento normal:
     Caso de teste: Escolher um alvo que não tem ambas mãos zeradas, usando uma mão não-zerada, para atacar uma mão não-zerada.
     Funcionamento esperado: O alvo recebe acréscimo na mão equivalente à contagem de dedos, e a mão fica com (dedos prévios + acréscimo) mod 5 dedos.
-    Exemplo obtido: Mão de Mão de 3 dedos ataca mão de 4 dedos: Oponente fica com mão de 2 (7 mod 5) dedos.
+    Exemplo obtido: Mão de 3 dedos ataca mão de 4 dedos: Oponente fica com mão de 2 (7 mod 5) dedos.
     
   Entrada inválida:
     Caso de teste: Escolher um alvo que tem ambas as mãos zeradas, usando uma mão não-zerada, para atacar uma mão zerada.
