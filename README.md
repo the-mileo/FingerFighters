@@ -33,7 +33,7 @@ O jogo funciona principalmente através de um loop (mainloop) que primeiro checa
 Caso ataque, ele deve selecionar a mão que usará, o player alvo, e a mão alvo. O sistema então valida se o ataque é permitido e atualiza os valores da mão do oponente alvo.
 Caso divida, tem que escolher quantos dedos ficarão na mão esquerda (e o resto fica na direita). Após realizar sua ação, o player passa de turno, o medidor de turnos aumenta, o loop volta para o início e o bitmap é atualizado.
 O bitmap é construído assim que o jogo inicia e após cada movimento de jogador, sendo que as mãos são representadas por matrizes, as quais, em si, são um conjunto de linhas em que cada espaço é ocupado por um código hex referente à cor necessária para um dado pixel da tela. A cada refresh, a seção da tela de cada jogador é atualizada, mantendo os dedos sincronizados com o código.
-Alguns dos principais procedimentos utilizados foram o mainloop, atualizar_tela, calc_mao, atacar, e dividir e checkIfSkip. Muitos desses trechos de código funcionam como funções, e, portanto, foi necessário utilizar armazenamento em pilha em cada uma delas para o funcionamento correto do código.
+Alguns dos principais procedimentos utilizados foram o mainloop, atualizar_tela, calc_mao, atacar, e dividir e checkIfSkip. Muitos desses trechos de código funcionam como funções, e, portanto, foi necessário utilizar armazenamento em pilha em cada uma delas para o funcionamento correto do código. Nosso código conta com 662 linhas, sendo cerca de 525 linhas de instruções do MIPS.
 
 
 TESTES:
