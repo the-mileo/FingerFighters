@@ -10,8 +10,18 @@ Como Executar:
 1°: Baixe os arquivos desse repositório através de um git clone na pasta desejada de sua máquina.
 2°: Baixe e instale o emulador MARS através de sua página oficial, cujo link está aqui: https://dpetersanderson.github.io/
 3°: Dentro do MARS, abra o arquivo "main.asm" desse repositório
-4°: Clique no botão de "Assemble" (uma chavinha phillips na barra de cima)
-5°: Clique na seta verde para rodar o programa.
+4°: Na barra superior do MARS, encontre e dê hover na aba "Tools" (ou "Ferramentas")
+5°: No menu que então aparece, selecione Bitmap Display
+6°: Configure os valores do Bitmap da seguinte maneira:
+Unit Width: 8
+Unit Height: 8
+Display Width: 256
+Display Height: 256
+Base adress for display: 0x10040000 (heap)
+7°: Aperte o botão "Connect to MIPS"
+8°: Clique no botão de "Assemble" (uma chavinha phillips na barra de cima)
+9°: Clique na seta verde para rodar o programa.
+10°: Digite os comandos especificados no terminal para realizar ações no jogo.
 
 
 Organização do código:
