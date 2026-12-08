@@ -6,9 +6,13 @@ str4:         .asciiz "\n    Atacar [1] \n    Dividir Dedos [2] \n    Acao: "
 str_esquerda: .asciiz "\n    Mao esquerda: "
 str_direita:  .asciiz "\n    Mao direita: "
 str5:         .asciiz "        Mao que quer usar [Esquerda 0] [Direita 1]: "
-str6:         .asciiz "        Jogador alvo [0, n - 1]: "
+str6:     .asciiz "        Jogador alvo [0, "
+str6_fim: .asciiz "]: "  # pegar o numero certo de jogadores para mostrar ao inves de n - 1
 str7:         .asciiz "        Mao alvo [Esquerda 0] [Direita 1]: "
 strWin:	      .asciiz "Parabens, voce venceu!\nJogador vencedor: "
+str_invalida: .asciiz "\nJogada invalida. Tente novamente.\n" # Mensagens de erro das jogadas
+str_proprio:  .asciiz "\nEscolha outro jogador para atacar.\n"  # Mensagens de erro das jogadas
+str_dividir:  .asciiz "\n    Quantos dedos devem ficar na esquerda (0 a 4)? " # pergunta usada na divisao dos dedos.
 strDebug:     .asciiz "\n DEBUG"
 
     # Cores de identificação no centro da palma de cada jogador
@@ -130,6 +134,7 @@ mainloop:
     jal  imprimir_maos
     
     # ----------------- Ler ação do jogador -------------------
+escolher_acao:
     la   $a0, str4
     li   $v0, 4
     syscall
@@ -140,18 +145,47 @@ mainloop:
     
     beq  $s3, 1, label_atacar
     beq  $s3, 2, label_dividir
-    j    mainloop
+jogada_invalida:
+    la   $a0, str_invalida
+avisar_e_repetir:
+    li   $v0, 4
+    syscall
+    j    escolher_acao
 
     # --------------------- Atacar ----------------------------
 label_atacar:
     move $a0, $s4
     jal  atacar
+    beqz $v0, avisar_e_repetir   # se o ataque falhou, mostra o aviso e repete a escolha do mesmo jogador.
     j    atualiza
 
     # --------------------- Dividir ---------------------------
 label_dividir:
-    # Implementar
-    j    endmainloop
+    move $a0, $s4
+    li   $a1, 0
+    move $a2, $s2
+    jal  calc_mao
+    move $t0, $v0             # localiza a mao esquerda, le as duas maos e calcula o total de dedos.
+    lw   $t1, 0($t0)
+    lw   $t2, 4($t0)
+    add  $t3, $t1, $t2        # total de dedos antes da divisao
+
+    la   $a0, str_dividir # le a nova quantidade de dedos da esquerda e guarda em $t4.
+    li   $v0, 4
+    syscall
+    li   $v0, 5
+    syscall
+    move $t4, $v0             # nova esquerda
+    bltz $t4, jogada_invalida # nova esquerda ficaria com menos de 0 dedos
+    bgt  $t4, 4, jogada_invalida # nova esquerda ficaria com mais de 4 dedos
+    sub  $t5, $t3, $t4        # nova direita = total - nova esquerda
+    bltz $t5, jogada_invalida # faltariam dedos para formar a esquerda escolhida
+    bgt  $t5, 4, jogada_invalida # sobrariam mais de 4 dedos na direita
+    beq  $t4, $t1, jogada_invalida  # mesmas maos
+    beq  $t4, $t2, jogada_invalida  # apenas trocou os lados
+    sw   $t4, 0($t0)
+    sw   $t5, 4($t0)
+    j    atualiza
 
 atualiza:
     addi $s4, $s4, 1 
@@ -230,7 +264,7 @@ rot_3:                        # 270° horário (Dedos para ESQUERDA)
     addi $t6, $zero, 7
     sub  $t6, $t6, $t3        # sc = 7 - r
 
-aplica_espelho:
+aplica_espelho:	
     beq  $t1, $zero, calc_offset
     addi $t0, $zero, 7
     sub  $t6, $t0, $t6        # sc = 7 - sc (inverte mão esquerda/direita)
@@ -462,7 +496,8 @@ imprimir_maos:
 
 
 atacar:
-    addi $sp, $sp, -16
+    addi $sp, $sp, -20
+    sw   $ra, 16($sp)
     sw   $t0, 0($sp)
     sw   $t1, 4($sp)
     sw   $t2, 8($sp)
@@ -476,7 +511,18 @@ atacar:
     syscall
     move $t0, $v0
     
-    la   $a0, str6
+    bltz $t0, ataque_invalido # mao invalida se o numero digitado for menor que 0
+    bgt  $t0, 1, ataque_invalido # mao invalida se for maior que 1 (so existem 0 e 1)
+    
+    la   $a0, str6          # Imprime o começo da pergunta
+    li   $v0, 4
+    syscall
+
+    addi $a0, $s0, -1       # Ultimo jogador = quantidade de jogadores - 1
+    li   $v0, 1             # Imprime esse numero
+    syscall
+
+    la   $a0, str6_fim      # Imprime o fechamento da pergunta
     li   $v0, 4
     syscall
     
@@ -484,6 +530,9 @@ atacar:
     syscall
     move $t1, $v0
     
+    bltz $t1, ataque_invalido # jogador alvo invalido se o numero for negativo
+    bge  $t1, $s0, ataque_invalido # alvo fora do jogo se o numero for >= quantidade de jogadores
+    beq  $t1, $s4, ataque_proprio # impede o ataque se o alvo for o proprio jogador da vez
     la   $a0, str7
     li   $v0, 4
     syscall
@@ -492,15 +541,16 @@ atacar:
     syscall
     move $t2, $v0
     
-    addi $sp, $sp, -4
-    sw   $ra, 0($sp)
-    
+    bltz $t2, ataque_invalido  # rejeita mao alvo menor que 0
+    bgt  $t2, 1, ataque_invalido # rejeita mao alvo maior que 1
+
     move $a0, $s4
     move $a1, $t0
     move $a2, $s2
     jal  calc_mao 
     move $t0, $v0
     lw   $t0, 0($t0)
+    beqz $t0, ataque_invalido     # mao atacante zerada
     
     move $a0, $t1
     move $a1, $t2
@@ -508,22 +558,29 @@ atacar:
     jal  calc_mao 
     move $t1, $v0
     lw   $t2, 0($t1)
-    #MUDAR DE VOLTA DEPOIS DO DEBUG
-    #era    add  $t2, $t2, $t0
-    addi  $t2, $t2, 4
+    beqz $t2, ataque_invalido     # mao alvo zerada
+    add  $t2, $t2, $t0
     li   $t3, 5
     div  $t2, $t3
     mfhi $t2
     sw   $t2, 0($t1)
     
-    lw   $ra, 0($sp)
-    addi $sp, $sp, 4
-
+    li   $v0, 1
+    j    fim_atacar
+ataque_proprio:
+    la   $a0, str_proprio
+    j    ataque_falhou
+ataque_invalido:
+    la   $a0, str_invalida
+ataque_falhou:
+    li   $v0, 0
+fim_atacar:
+    lw   $ra, 16($sp)
     lw   $t3, 12($sp)
     lw   $t2, 8($sp)
     lw   $t1, 4($sp)
     lw   $t0, 0($sp)
-    addi $sp, $sp, 16
+    addi $sp, $sp, 20
     jr   $ra
 
 
